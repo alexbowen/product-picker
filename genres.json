@@ -1,0 +1,103 @@
+{
+  "genres": [
+    {"handle": "house", "label": "House"},
+    {"handle": "house-tech-house", "label": "Tech house", "parent": "house"},
+    {"handle": "house-balearic", "label": "Balearic", "parent": "house"},
+    {"handle": "house-deep-house", "label": "Deep house", "parent": "house"},
+    {"handle": "house-afro-house", "label": "Afro house", "parent": "house"},
+
+    {"handle": "techno", "label": "Techno"},
+    {"handle": "techno-detroit", "label": "Detroit Techno", "parent": "techno"},
+    {"handle": "techno-minimal", "label": "Minimal Techno", "parent": "techno"},
+    {"handle": "techno-trance", "label": "Trance", "parent": "techno"},
+    {"handle": "techno-leftfield", "label": "Leftfield Techno", "parent": "techno"},
+    {"handle": "techno-acid", "label": "Acid", "parent": "techno"},
+
+    {"handle": "electro", "label": "Electro"},
+    {"handle": "electro-breakbeat", "label": "Breakbeat", "parent": "electro"},
+    {"handle": "electro-ghettotech", "label": "Ghettotech", "parent": "electro"},
+
+    {"handle": "electronica", "label": "Electronica"},
+    {"handle": "electronica-ambient", "label": "Ambient", "parent": "electronica"},
+    {"handle": "electronica-downtempo", "label": "Downtempo", "parent": "electronica"},
+    {"handle": "electronica-broken-beat", "label": "Broken Beat", "parent": "electronica"},
+    {"handle": "electronica-experimental", "label": "Experimental", "parent": "electronica"},
+    {"handle": "electronica-industrial", "label": "Industrial", "parent": "electronica"},
+
+    {"handle": "disco", "label": "Disco"},
+    {"handle": "disco-edits", "label": "Disco edits", "parent": "disco"},
+    {"handle": "disco-boogie", "label": "Boogie", "parent": "disco"},
+    {"handle": "disco-italo", "label": "Italo disco", "parent": "disco"},
+    {"handle": "disco-post-punk", "label": "Post-punk", "parent": "disco"},
+
+    {"handle": "funk", "label": "Funk"},
+    {"handle": "funk-p-funk", "label": "P-Funk", "parent": "funk"},
+
+    {"handle": "soul", "label": "Soul"},
+    {"handle": "soul-rnb", "label": "R&B", "parent": "soul"},
+    {"handle": "soul-gospel", "label": "Gospel", "parent": "soul"},
+    {"handle": "soul-northern", "label": "Northern soul", "parent": "soul"},
+
+    {"handle": "reggae", "label": "Reggae"},
+    {"handle": "reggae-ska", "label": "Ska", "parent": "reggae"},
+    {"handle": "reggae-roots", "label": "Roots reggae", "parent": "reggae"},
+
+    {"handle": "dub", "label": "Dub"},
+    {"handle": "dub-dubstep", "label": "Dubstep", "parent": "dub"},
+    {"handle": "dub-digital", "label": "Digital dub", "parent": "dub"},
+
+    {"handle": "jazz", "label": "Jazz"},
+    {"handle": "jazz-vocal", "label": "Vocal jazz", "parent": "jazz"},
+    {"handle": "jazz-spiritual", "label": "Spiritual jazz", "parent": "jazz"},
+    {"handle": "jazz-avant-garde", "label": "Avant-garde", "parent": "jazz"},
+    {"handle": "jazz-swing", "label": "Swing", "parent": "jazz"},
+    {"handle": "jazz-modern", "label": "Modern jazz", "parent": "jazz"},
+    {"handle": "jazz-chanson", "label": "Chanson", "parent": "jazz"},
+
+    {"handle": "world-music", "label": "World Music"},
+    {"handle": "world-music-latin", "label": "Latin", "parent": "world-music"},
+    {"handle": "world-music-salsa", "label": "Salsa", "parent": "world-music"},
+    {"handle": "world-music-bossa-nova", "label": "Bossa nova", "parent": "world-music"},
+    {"handle": "world-music-afrobeat", "label": "Afrobeat", "parent": "world-music"},
+
+    {"handle": "rock", "label": "Rock"},
+    {"handle": "rock-alternative", "label": "Alternative Rock", "parent": "rock"},
+    {"handle": "rock-indie", "label": "Indie Rock", "parent": "rock"},
+    {"handle": "rock-punk", "label": "Punk", "parent": "rock"},
+    {"handle": "rock-new-wave", "label": "New wave", "parent": "rock"},
+    {"handle": "rock-metal", "label": "Metal", "parent": "rock"},
+    {"handle": "rock-psychedelic", "label": "Psychedelic Rock", "parent": "rock"},
+
+    {"handle": "hip-hop", "label": "Hip Hop"},
+    {"handle": "hip-hop-rap", "label": "Rap", "parent": "hip-hop"},
+
+    {"handle": "blues", "label": "Blues"},
+    {"handle": "folk", "label": "Folk"},
+    {"handle": "soundtrack", "label": "Soundtrack"},
+    {"handle": "classical", "label": "Classical"}
+  ],
+
+  "mapping": {
+    "House": "house", "Tech house": "house-tech-house", "Balearic": "house-balearic",
+    "Techno": "techno", "Detroit": "techno-detroit", "Minimal": "techno-minimal", "Trance": "techno-trance",
+    "Electro": "electro", "Breakbeat": "electro-breakbeat",
+    "Ambient": "electronica-ambient", "Downtempo": "electronica-downtempo",
+    "Broken Beat": "electronica-broken-beat", "experimental": "electronica-experimental",
+    "Industrial": "electronica-industrial",
+    "Disco": "disco", "Funk": "funk",
+    "Soul": "soul", "R & B": "soul-rnb", "Gospel": "soul-gospel",
+    "Reggae": "reggae", "Ska": "reggae-ska",
+    "Dub": "dub", "Dubstep": "dub-dubstep",
+    "Jazz": "jazz", "Avant-garde": "jazz-avant-garde", "Chanson": "jazz-chanson",
+    "World music": "world-music", "Latin": "world-music-latin", "Salsa": "world-music-salsa",
+    "Rock": "rock", "Alternative": "rock-alternative", "Alternative rock": "rock-alternative",
+    "Indie": "rock-indie", "Punk": "rock-punk", "New wave": "rock-new-wave",
+    "Metal": "rock-metal", "Psychedelic": "rock-psychedelic",
+    "Hip Hop": "hip-hop", "Rap": "hip-hop-rap",
+    "Blues": "blues", "Folk": "folk", "Soundtrack": "soundtrack", "Classical": "classical",
+
+    "Electronic": "DROP", "Pop": "DROP",
+    "African": "ORIGIN", "Brazil": "ORIGIN", "Portugal": "ORIGIN", "Cuba": "ORIGIN",
+    "Classic": "UNDECIDED", "Drum & bass": "UNDECIDED"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "product-picker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pick products from supplier catalogues to stock or to list as available to order on the Pattern Records Shopify store.",
+  "scripts": {
+    "start": "sh picker/run.sh serve",
+    "setup": "python3 -m venv .venv && .venv/bin/pip install -r picker/requirements.txt",
+    "cli": "sh picker/run.sh",
+    "test": "sh picker/run.sh test",
+    "genre-test": "sh picker/run.sh genre-test"
+  }
+}

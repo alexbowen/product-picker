@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pop Stock Lister</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f4f0;--surface:#fff;--surface2:#f0f0eb;--border:#e0e0d8;--border2:#d0d0c8;--text:#1a1a1a;--muted:#8a8a84;--muted2:#5f5f5a;
+--accent:#1a1a1a;--red:#c22200;--green:#1a7a3a;--amber:#a35200;--blue:#1d4ed8}
+body{background:var(--bg);color:var(--text);font:300 14px/1.45 'DM Sans',system-ui,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;gap:20px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+h1{font:400 28px/1 'Bebas Neue',sans-serif;letter-spacing:.5px}
+nav button{background:none;border:0;font:500 13px 'DM Sans';padding:6px 10px;border-radius:6px;cursor:pointer;color:var(--muted2)}
+nav button.on{background:var(--accent);color:#fff}
+.status{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;font:400 12px 'DM Mono',monospace}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;border:1px solid var(--border2);background:var(--surface2);font:400 11px 'DM Mono',monospace;white-space:nowrap}
+.chip.ok{border-color:#b6dcc2;background:#eaf6ee;color:var(--green)}.chip.bad{border-color:#f1c2b8;background:#fdf0ed;color:var(--red)}.chip.warn{border-color:#f0d6b4;background:#fdf5ea;color:var(--amber)}
+main{padding:20px 24px 80px;max-width:1500px;margin:0 auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{font:inherit;font-weight:400;border:1px solid var(--border2);border-radius:6px;padding:6px 8px;background:#fff;color:var(--text)}
+textarea{width:100%;resize:vertical;min-height:90px}
+input[type=checkbox]{accent-color:var(--accent)}
+button.b{font:500 13px 'DM Sans';border:1px solid var(--accent);background:var(--accent);color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+button.b.ghost{background:#fff;color:var(--accent);border-color:var(--border2)}
+button.b.small{padding:3px 8px;font-size:12px}
+button.b:disabled{opacity:.4;cursor:not-allowed}
+label.t{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:var(--muted2)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font:500 11px 'DM Mono',monospace;text-transform:uppercase;color:var(--muted);background:var(--surface2);position:sticky;top:0}
+td.num{text-align:right;font-family:'DM Mono',monospace}
+tr.dim td{color:var(--muted)}
+.muted{color:var(--muted)}.mono{font-family:'DM Mono',monospace}
+.pager{display:flex;gap:6px;align-items:center;margin:10px 0}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.panel h2{font:400 20px 'Bebas Neue',sans-serif;letter-spacing:.4px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.prog{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin:8px 0}
+.prog>div{height:100%;background:var(--accent);transition:width .3s}
+.card{display:grid;grid-template-columns:180px 1fr;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+.card.skip{opacity:.45}
+.card .cover img{width:180px;height:180px;object-fit:cover;border-radius:6px;background:var(--surface2);display:block}
+.card .cover .noimg{width:180px;height:180px;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.cands{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.cands img{width:40px;height:40px;object-fit:cover;border-radius:3px;cursor:pointer;border:2px solid transparent}
+.cands img.on{border-color:var(--accent)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px}
+.f{display:flex;flex-direction:column;gap:2px;min-width:0}
+.f>span{font:500 10px 'DM Mono',monospace;text-transform:uppercase;color:var(--muted)}
+.f input,.f select{width:100%}
+.f.wide{grid-column:1/-1}
+.count{font:400 10px 'DM Mono',monospace;color:var(--muted);align-self:flex-end}.count.over{color:var(--red)}
+.head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.head b{font-weight:600;font-size:15px}
+.pills{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.pill{font:400 12px 'DM Sans';background:var(--surface2);border:1px solid var(--border2);padding:1px 4px 1px 8px;border-radius:99px;display:inline-flex;gap:2px;align-items:center}
+.pill button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px;padding:0 4px}
+.msgs{font-size:12px;margin-top:6px}.msgs .e{color:var(--red)}.msgs .w{color:var(--amber)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;max-width:460px;z-index:50;white-space:pre-wrap}
+.toast.err{background:var(--red)}
+ul.list{margin-left:18px}
+.lp{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px}
+.lp .bar{margin-bottom:8px}
+.lplist{max-height:320px;overflow:auto;border:1px solid var(--border);border-radius:6px}
+.lrow{display:grid;grid-template-columns:30px 22px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:3px 8px 3px 2px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
+.lrow:last-child{border-bottom:0}.lrow:hover{background:var(--surface2)}.lrow.on{background:#fdf0ed}
+.lrow.pinend{border-bottom:2px solid var(--border2)}
+.lrow .n{font:400 11px 'DM Mono',monospace;color:var(--muted);text-align:right;white-space:nowrap}
+.lrow .s{font:400 11px 'DM Mono',monospace;color:var(--amber);white-space:nowrap}
+.lrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.star{border:0;background:none;cursor:pointer;font-size:17px;line-height:1;color:var(--muted);width:30px;height:28px;padding:0}
+.star.on{color:var(--red)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button.lchip{font:400 12px 'DM Sans';border:1px solid var(--border2);background:var(--surface);border-radius:99px;padding:3px 10px;cursor:pointer;color:var(--text)}
+button.lchip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.lchip .n{font:400 10px 'DM Mono',monospace;opacity:.7;margin-left:3px}
+.dups{font-size:13px;margin-top:8px}.dups li{margin:4px 0 4px 18px}
+@media(max-width:720px){.card{grid-template-columns:1fr}.card .cover img,.card .cover .noimg{width:100%;height:auto;aspect-ratio:1}header{padding:12px 16px}main{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pop Stock Lister</h1>
+  <nav><button id="tab-pick" class="on" onclick="show('pick')">Pick</button><button id="tab-batches" onclick="show('batches')">Batches</button></nav>
+  <div class="status" id="status"></div>
+</header>
+<main>
+  <section id="view-pick">
+    <div class="bar">
+      <input id="q" placeholder="Search artist, title, label, cat no, barcode" style="flex:1;min-width:240px">
+      <button class="b ghost" id="labBtn" onclick="toggleLabelPanel()">Labels ▾</button>
+      <input id="pMin" type="number" step="0.01" placeholder="List € min" style="width:105px">
+      <input id="pMax" type="number" step="0.01" placeholder="List € max" style="width:105px">
+      <select id="fFmt"><option value="">All vinyl</option><option value="lp">LP</option><option value="12">12"</option><option value="10">10"</option><option value="7">7"</option></select>
+    </div>
+    <div class="bar">
+      <label class="t"><input type="checkbox" id="showCd"> Show CDs</label>
+      <label class="t"><input type="checkbox" id="showOther"> Show other formats</label>
+      <label class="t"><input type="checkbox" id="showShop"> Show titles already in the shop</label>
+      <label class="t"><input type="checkbox" id="showBatched"> Show titles already in a batch</label>
+      <label class="t"><input type="checkbox" id="onlySel"> Only ticked</label>
+      <label class="t"><input type="checkbox" id="starOnly"> Starred labels only</label>
+      <span class="muted" id="pickInfo" style="margin-left:auto"></span>
+    </div>
+    <div class="bar">
+      <span id="selInfo" class="mono">0 ticked</span>
+      <button class="b ghost small" onclick="tickPage(true)">Tick page</button>
+      <button class="b ghost small" onclick="tickPage(false)">Untick page</button>
+      <button class="b ghost small" onclick="clearSel()">Clear</button>
+      <select id="targetBatch"></select>
+      <input id="newBatchName" placeholder="New batch name">
+      <button class="b" onclick="addToBatch()">Add ticked to batch</button>
+    </div>
+    <div class="lp" id="labPanel" hidden>
+      <div class="bar">
+        <input id="lq" placeholder="Find a label…" style="flex:1;min-width:180px" oninput="renderLabels()">
+        <label class="t">Sort <select id="lSort" onchange="renderLabels()"><option value="count">by titles</option><option value="az">A–Z</option></select></label>
+        <span class="mono muted" id="lInfo"></span>
+        <button class="b ghost small" onclick="clearLabels()">Clear labels</button>
+        <button class="b ghost small" id="dupBtn" onclick="$('#dupBox').hidden=!$('#dupBox').hidden"></button>
+      </div>
+      <div class="lplist" id="labList"></div>
+      <p class="muted" style="font-size:12px;margin-top:6px">Tick labels to show their titles together. ★ pins a label to the top and adds it to the chips above the table.
+        Counts follow the other filters; <span style="color:var(--amber)">in shop</span> = products you already have from that label.</p>
+      <div class="dups" id="dupBox" hidden></div>
+    </div>
+    <div class="chips" id="starChips"></div>
+    <table><thead><tr><th><input type="checkbox" id="tickAll" title="Tick every title matching the filters (all pages)" onchange="tickAll(this)"></th><th>Artist</th><th>Title</th><th>Label</th><th>Cat no</th><th>Format</th><th class="num">List</th><th class="num">Sell est.</th><th>Note</th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="pager" id="pager"></div>
+  </section>
+
+  <section id="view-batches" hidden>
+    <div id="batchList"></div>
+    <div id="batchView" hidden></div>
+  </section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = x => x == null ? '' : Number(x).toFixed(2);
+let STATUS = {}, CAT = null, SEL = new Set(), PAGE = 0, PER = 100, FILTERED = [];
+let BATCH = null, JOB = null, POLL = null, FILTER = 'all', SUMMARY = null;
+
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, err ? 9000 : 3500); }
+async function api(path, body) {
+  const r = await fetch('/api/' + path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({error: 'Bad response'}));
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+function show(v) {
+  for (const x of ['pick', 'batches']) { $('#view-' + x).hidden = x !== v; $('#tab-' + x).classList.toggle('on', x === v); }
+  if (v === 'batches' && !BATCH) loadBatches();
+}
+
+// ------------------------------------------------------------------ status
+async function loadStatus() {
+  STATUS = await api('status');
+  const c = (ok, label, tip) => `<span class="chip ${ok ? 'ok' : 'bad'}" title="${esc(tip || '')}">${ok ? '✓' : '✗'} ${label}</span>`;
+  $('#status').innerHTML = c(STATUS.discogs_token, 'Discogs', 'DISCOGS_TOKEN in .env') + c(STATUS.anthropic_key && STATUS.anthropic_sdk, 'Anthropic',
+    STATUS.anthropic_sdk ? 'ANTHROPIC_API_KEY in .env' : 'run: npm run popstock:setup') +
+    `<span class="chip" title="${esc(STATUS.export || '')}">shop export: ${STATUS.export ? STATUS.export_count + ' products' : 'none'}</span>` +
+    `<button class="b ghost small" onclick="refreshShop()">Refresh export</button>`;
+}
+async function refreshShop() {
+  try { const d = await api('shop/refresh', {}); toast(`Shop export re-read: ${d.count} products`); await loadStatus(); await loadCatalogue(); } catch (e) { toast(e.message, 1); }
+}
+
+// ------------------------------------------------------------------ pick
+const COL = {}; let ROWS = [];
+let LABS = {}, LSEL = new Set(), LCOUNT = {}, LSHOP = {};
+async function loadCatalogue() {
+  $('#pickInfo').textContent = 'Loading catalogue…';
+  CAT = await api('catalogue');
+  CAT.columns.forEach((c, i) => COL[c] = i);
+  ROWS = CAT.rows;
+  LABS = Object.fromEntries(CAT.labels.labels.map(l => [l.key, l]));
+  for (const k of [...LSEL]) if (!LABS[k]) LSEL.delete(k);
+  applyFilter();
+}
+// ------------------------------------------------------------------ label picker
+function toggleLabelPanel() { $('#labPanel').hidden = !$('#labPanel').hidden; renderLabels(); }
+function shopCount(k) { return Math.max(LSHOP[k] || 0, (LABS[k] || {}).shop_products || 0); }
+function renderLabels() {
+  if (!CAT) return;
+  const all = Object.values(LABS), starred = all.filter(l => l.starred).sort((a, b) => a.name.localeCompare(b.name));
+  $('#labBtn').textContent = LSEL.size ? `Labels (${LSEL.size}) ▾` : 'Labels ▾';
+  $('#labBtn').classList.toggle('ghost', !LSEL.size);
+  $('#starChips').innerHTML = starred.length ? starred.filter(l => LCOUNT[l.key] || LSEL.has(l.key)).map(l =>
+    `<button class="lchip ${LSEL.has(l.key) ? 'on' : ''}" onclick="toggleLabel('${esc(l.key)}')" title="${esc(l.variants.join(' / '))}">★ ${esc(l.name)}<span class="n">${LCOUNT[l.key] || 0}</span></button>`).join('')
+    : '';
+  const dups = CAT.labels.duplicates;
+  $('#dupBtn').textContent = `Suspected duplicates (${dups.length})`;
+  $('#dupBox').innerHTML = (dups.length ? `<b>Suspected duplicates</b> (names that look like the same label; merging groups them in the picker only)<ul>` +
+    dups.map(d => `<li>${d.names.map((n, i) => `${esc(n)} <span class="muted mono">${d.titles[i]}</span>`).join(' · ')}
+      <button class="b ghost small" onclick='mergeLabels(${esc(JSON.stringify(d.keys))})'>Merge into ${esc(d.names[0])}</button></li>`).join('') + '</ul>' : '<b>No suspected duplicates.</b>') +
+    (CAT.labels.auto_grouped.length ? `<p class="muted" style="margin-top:6px">Grouped automatically (case, accents, punctuation, Records/Recordings): ${CAT.labels.auto_grouped.map(a => esc(a.variants.join(' = '))).join('; ')}</p>` : '') +
+    (CAT.labels.merges.length ? `<p style="margin-top:6px">Your merges: ${CAT.labels.merges.map(m => `${esc(m.key)} → ${esc(m.into)} <button class="b ghost small" onclick="unmergeLabel('${esc(m.key)}')">undo</button>`).join(' ')}</p>` : '');
+  if ($('#labPanel').hidden) return;
+  const lq = $('#lq').value.trim().toLowerCase(), az = $('#lSort').value === 'az';
+  const cmp = (a, b) => az ? a.name.localeCompare(b.name) : (LCOUNT[b.key] || 0) - (LCOUNT[a.key] || 0) || a.name.localeCompare(b.name);
+  const match = l => !lq || l.name.toLowerCase().includes(lq) || l.variants.some(v => v.toLowerCase().includes(lq));
+  const visible = l => match(l) && (LCOUNT[l.key] || LSEL.has(l.key) || l.starred || lq);
+  const top = starred.filter(visible).sort(cmp), rest = all.filter(l => !l.starred && visible(l)).sort(cmp);
+  const row = (l, last) => `<div class="lrow ${LSEL.has(l.key) ? 'on' : ''} ${last ? 'pinend' : ''}" onclick="toggleLabel('${esc(l.key)}')">
+    <button class="star ${l.starred ? 'on' : ''}" title="${l.starred ? 'Unstar' : 'Star'}" onclick="event.stopPropagation();starLabel('${esc(l.key)}')">${l.starred ? '★' : '☆'}</button>
+    <input type="checkbox" ${LSEL.has(l.key) ? 'checked' : ''} tabindex="-1">
+    <span class="nm" title="${esc(l.variants.join(' / '))}">${esc(l.name)}</span>
+    <span class="s">${shopCount(l.key) ? shopCount(l.key) + ' in shop' : ''}</span>
+    <span class="n">${LCOUNT[l.key] || 0}</span></div>`;
+  $('#labList').innerHTML = top.map((l, i) => row(l, i === top.length - 1 && rest.length)).join('') + rest.map(l => row(l)).join('') || '<div class="muted" style="padding:8px">No label matches.</div>';
+  $('#lInfo').textContent = `${top.length + rest.length} labels · ${starred.length} starred · ${LSEL.size} ticked`;
+}
+function toggleLabel(k) { LSEL.has(k) ? LSEL.delete(k) : LSEL.add(k); applyFilter(); }
+function clearLabels() { LSEL.clear(); applyFilter(); }
+async function starLabel(k) {
+  const l = LABS[k], on = !l.starred;
+  try { await api('labels/star', {name: l.name, on}); l.starred = on; applyFilter(); }
+  catch (e) { toast(e.message, 1); }
+}
+async function mergeLabels(keys) {
+  if (!confirm(`Group ${keys.map(k => LABS[k] ? LABS[k].name : k).join(', ')} as one label in the picker?`)) return;
+  try { await api('labels/merge', {keys: keys.slice(1), into: keys[0]}); keys.slice(1).forEach(k => LSEL.delete(k)); await loadCatalogue(); toast('Merged'); }
+  catch (e) { toast(e.message, 1); }
+}
+async function unmergeLabel(k) {
+  try { await api('labels/unmerge', {key: k}); await loadCatalogue(); } catch (e) { toast(e.message, 1); }
+}
+
+function fmtMatch(raw, want) {
+  const f = (raw || '').toUpperCase();
+  if (!want) return true;
+  if (want === 'lp') return /LP/.test(f) && !/^(\d\s*X\s*)?(7|10|12)/.test(f);
+  if (want === '7') return /(^|\D)7(\D|$)|^45/.test(f) && !/LP/.test(f);
+  if (want === '10') return /(^|\D)10(\D|$)/.test(f);
+  if (want === '12') return /(^|\D)12(\D|$)|EP/.test(f) && !/^\d*LP/.test(f);
+}
+function applyFilter() {
+  const q = $('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const starOnly = $('#starOnly').checked;
+  const pmin = parseFloat($('#pMin').value), pmax = parseFloat($('#pMax').value);
+  const fmt = $('#fFmt').value, cd = $('#showCd').checked, oth = $('#showOther').checked;
+  const shop = $('#showShop').checked, batched = $('#showBatched').checked, only = $('#onlySel').checked;
+  LCOUNT = {}; LSHOP = {};
+  // Every filter except the label ones; label counts are taken from what passes here.
+  const base = r => {
+    const cat = r[COL.category];
+    if (cat === 'cd' && !cd) return false;
+    if (cat === 'other' && !oth) return false;
+    if (r[COL.in_batch] && !batched) return false;
+    if (fmt && cat === 'vinyl' && !fmtMatch(r[COL.format], fmt)) return false;
+    const p = r[COL.list_price];
+    if (!isNaN(pmin) && (p == null || p < pmin)) return false;
+    if (!isNaN(pmax) && (p == null || p > pmax)) return false;
+    if (q.length) {
+      const hay = [r[COL.artist], r[COL.title], r[COL.label], r[COL.catno], r[COL.barcode]].join(' ').toLowerCase();
+      if (!q.every(w => hay.includes(w))) return false;
+    }
+    return true;
+  };
+  FILTERED = ROWS.filter(r => {
+    if (only) return SEL.has(r[COL.key]);
+    if (!base(r)) return false;
+    const lk = r[COL.label_key];
+    if (r[COL.in_shop]) { LSHOP[lk] = (LSHOP[lk] || 0) + 1; if (!shop) return false; }
+    LCOUNT[lk] = (LCOUNT[lk] || 0) + 1;
+    if (LSEL.size && !LSEL.has(lk)) return false;
+    if (starOnly && !(LABS[lk] || {}).starred) return false;
+    return true;
+  });
+  PAGE = 0; renderRows(); renderLabels();
+}
+function renderRows() {
+  const start = PAGE * PER, page = FILTERED.slice(start, start + PER);
+  $('#rows').innerHTML = page.map(r => {
+    const k = r[COL.key], note = r[COL.in_shop] ? `in shop (${r[COL.in_shop]})` : r[COL.in_batch] ? `in batch ${r[COL.in_batch]}` : (r[COL.category] !== 'vinyl' ? r[COL.category] : '');
+    return `<tr class="${note ? 'dim' : ''}"><td><input type="checkbox" data-k="${esc(k)}" ${SEL.has(k) ? 'checked' : ''} onchange="tick(this)"></td>
+      <td>${esc(r[COL.artist])}</td><td>${esc(r[COL.title])}</td><td>${esc(r[COL.label])}</td><td class="mono">${esc(r[COL.catno])}</td>
+      <td class="mono">${esc(r[COL.format])}</td><td class="num">${eur(r[COL.list_price])}</td><td class="num">${eur(r[COL.sell])}</td><td class="muted">${esc(note)}</td></tr>`;
+  }).join('') || `<tr><td colspan="9" class="muted">Nothing matches.</td></tr>`;
+  const pages = Math.max(1, Math.ceil(FILTERED.length / PER));
+  $('#pager').innerHTML = `<button class="b ghost small" ${PAGE ? '' : 'disabled'} onclick="PAGE--;renderRows()">‹</button>
+    <span class="mono">${PAGE + 1} / ${pages}</span><button class="b ghost small" ${PAGE + 1 < pages ? '' : 'disabled'} onclick="PAGE++;renderRows()">›</button>`;
+  $('#pickInfo').textContent = `${FILTERED.length.toLocaleString()} shown of ${ROWS.length.toLocaleString()} in ${CAT.file}`;
+  updateSel();
+}
+function tick(el) { el.checked ? SEL.add(el.dataset.k) : SEL.delete(el.dataset.k); updateSel(); }
+function tickPage(on) { FILTERED.slice(PAGE * PER, PAGE * PER + PER).forEach(r => on ? SEL.add(r[COL.key]) : SEL.delete(r[COL.key])); renderRows(); }
+function clearSel() { SEL.clear(); renderRows(); }
+function tickAll(el) {
+  const keys = FILTERED.map(r => r[COL.key]), lim = STATUS.soft_limit || 100;
+  if (el.checked) {
+    const add = keys.filter(k => !SEL.has(k)).length;
+    if (SEL.size + add > lim && !confirm(`Tick all ${keys.length.toLocaleString()} titles matching the filters? That's more than the ${lim} suggested per batch.`)) { el.checked = false; return; }
+    keys.forEach(k => SEL.add(k));
+  } else keys.forEach(k => SEL.delete(k));
+  renderRows();
+}
+function updateSel() {
+  const n = SEL.size, lim = STATUS.soft_limit || 100;
+  $('#selInfo').innerHTML = `${n} ticked${n > lim ? ` <span class="chip warn">over ${lim}</span>` : ''}`;
+  const all = $('#tickAll'), on = FILTERED.filter(r => SEL.has(r[COL.key])).length;
+  all.checked = FILTERED.length > 0 && on === FILTERED.length;
+  all.indeterminate = on > 0 && on < FILTERED.length;
+  all.disabled = !FILTERED.length;
+}
+async function fillBatchSelect() {
+  const list = await api('batches');
+  $('#targetBatch').innerHTML = `<option value="">New batch…</option>` + list.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${b.count})</option>`).join('');
+}
+async function addToBatch() {
+  const keys = [...SEL];
+  if (!keys.length) return toast('Tick some rows first', 1);
+  const target = $('#targetBatch').value, lim = STATUS.soft_limit || 100;
+  if (keys.length > lim && !confirm(`${keys.length} titles is more than the ${lim} suggested per batch. Continue?`)) return;
+  try {
+    if (target) { const d = await api(`batches/${target}/add`, {keys}); toast(`Added ${d.added} to ${target}`); }
+    else { const d = await api('batches', {name: $('#newBatchName').value.trim() || 'Pop Stock', keys}); toast(`Created batch ${d.id}`); $('#targetBatch').dataset.last = d.id; }
+    SEL.clear(); await fillBatchSelect(); await loadCatalogue();
+  } catch (e) { toast(e.message, 1); }
+}
+['#q', '#pMin', '#pMax'].forEach(s => $(s).addEventListener('input', () => { clearTimeout(window._ft); window._ft = setTimeout(applyFilter, 200); }));
+['#fFmt', '#showCd', '#showOther', '#showShop', '#showBatched', '#onlySel', '#starOnly'].forEach(s => $(s).addEventListener('change', applyFilter));
+
+// ------------------------------------------------------------------ batches
+async function loadBatches() {
+  BATCH = null; stopPoll(); $('#batchView').hidden = true; $('#batchList').hidden = false;
+  const list = await api('batches');
+  $('#batchList').innerHTML = `<div class="panel"><h2>Batches</h2>` + (list.length ? `<table><thead><tr><th>Batch</th><th class="num">Items</th><th>Updated</th><th>Exported</th></tr></thead><tbody>` +
+    list.map(b => `<tr><td><a href="#" onclick="openBatch('${esc(b.id)}');return false">${esc(b.name)}</a> <span class="muted mono">${esc(b.id)}</span></td><td class="num">${b.count}</td><td class="mono">${esc(b.updated)}</td><td class="mono">${b.exported.length ? esc(b.exported.at(-1).at) : ''}</td></tr>`).join('') +
+    `</tbody></table>` : `<p class="muted">No batches yet. Tick titles in Pick and add them to a batch.</p>`) + `</div>`;
+}
+async function openBatch(id) {
+  show('batches');
+  const d = await api('batches/' + id);
+  BATCH = d.batch; JOB = d.job; SUMMARY = null;
+  $('#batchList').hidden = true; $('#batchView').hidden = false;
+  renderBatch();
+  if (JOB.running) startPoll();
+}
+function stageCounts() {
+  const c = {}; for (const s of STATUS.stages) c[s] = {done: 0, error: 0};
+  for (const i of BATCH.items) if (!i.skip) for (const s of STATUS.stages) { const st = i.stages[s]; if (st) c[s][st.status === 'done' ? 'done' : 'error']++; }
+  return c;
+}
+function renderBatch() {
+  const active = BATCH.items.filter(i => !i.skip).length, sc = stageCounts();
+  const job = JOB || {}, pct = job.total ? Math.round(100 * job.n / job.total) : 0;
+  $('#batchView').innerHTML = `
+  <div class="panel">
+    <div class="head"><a href="#" onclick="loadBatches();return false">‹ Batches</a><h2 style="margin:0 8px">${esc(BATCH.name)}</h2><span class="muted mono">${esc(BATCH.id)} · ${active} active, ${BATCH.items.length - active} skipped</span></div>
+    <div class="bar">
+      <button class="b" ${job.running ? 'disabled' : ''} onclick="run()">Run all stages</button>
+      ${STATUS.stages.map(s => `<button class="b ghost small" ${job.running ? 'disabled' : ''} onclick="run(['${s}'])" title="Run ${s} where it isn't done yet">${s} <span class="mono">${sc[s].done}/${active}${sc[s].error ? ` · <span style="color:var(--red)">${sc[s].error}✗</span>` : ''}</span></button>`).join('')}
+      <select ${job.running ? 'disabled' : ''} onchange="if(this.value&&confirm('Redo '+this.value+' for every item? Hand edits are kept.')){run([this.value],true)}this.value=''"><option value="">Redo a stage for all…</option>${STATUS.stages.map(s => `<option>${s}</option>`).join('')}</select>
+      ${job.running ? `<button class="b ghost small" onclick="cancelRun()">Stop</button>` : ''}
+    </div>
+    ${job.running ? `<div class="prog"><div style="width:${pct}%"></div></div><div class="muted mono">${esc(job.stage)} ${job.n}/${job.total} · ${esc(job.current)}</div>` : job.error ? `<div class="msgs"><span class="e">${esc(job.error)}</span></div>` : ''}
+    <p class="muted" style="margin-top:6px">Stages skip items that are already done, so "Run all stages" resumes after any failure. Hand edits are kept.</p>
+  </div>
+  <div class="panel" id="summaryPanel"><h2>Dry run &amp; export</h2><div id="summary"><button class="b ghost" onclick="loadSummary()">Show dry-run summary</button></div></div>
+  <div class="bar"><span class="muted">Show:</span>${[['all','All'],['attention','Needs attention'],['low','Low match'],['nocover','Cover problems'],['skipped','Skipped']].map(([k,l]) => `<button class="b small ${FILTER === k ? '' : 'ghost'}" onclick="FILTER='${k}';renderCards()">${l}</button>`).join('')}</div>
+  <div id="cards"></div>`;
+  renderCards();
+  if (SUMMARY) renderSummary();
+}
+function issues(i) { const s = SUMMARY; return s ? {e: (s.errors[i.key] || {}).errors || [], w: (s.warnings[i.key] || {}).warnings || []} : {e: [], w: []}; }
+function cardVisible(i) {
+  if (FILTER === 'skipped') return i.skip;
+  if (i.skip && FILTER !== 'all') return false;
+  if (FILTER === 'low') return !(i.match || {}).high && !i.reviewed;
+  if (FILTER === 'nocover') return !i.cover.url || !(i.cover.check || {}).ok;
+  if (FILTER === 'attention') { const x = issues(i); return x.e.length || x.w.length || Object.values(i.stages).some(s => s.status === 'error') || !(i.match || {}).high; }
+  return true;
+}
+function renderCards() {
+  const list = BATCH.items.filter(cardVisible);
+  $('#cards').innerHTML = list.map(card).join('') || `<p class="muted">Nothing to show.</p>`;
+  document.querySelectorAll('#batchView .bar button.small').forEach(b => { if (['All','Needs attention','Low match','Cover problems','Skipped'].includes(b.textContent)) b.classList.toggle('ghost', !b.getAttribute('onclick').includes(`'${FILTER}'`)); });
+}
+function counter(v, max) { const n = (v || '').length; return `<span class="count ${n > max ? 'over' : ''}">${n}/${max}</span>`; }
+function card(i) {
+  const m = i.match || {}, p = i.price || {}, s = i.seo || {}, d = i.description || {}, c = i.cover || {}, k = esc(i.key);
+  const conf = !m.how ? `<span class="chip bad">no match</span>` : m.high ? `<span class="chip ok">${esc(m.how)} ${m.score ?? ''}</span>` : `<span class="chip warn">check: ${esc(m.how)} ${m.score ?? ''}</span>`;
+  const rel = i.release || {};
+  const stageChips = STATUS.stages.map(st => { const x = i.stages[st]; return x ? (x.status === 'done' ? '' : `<span class="chip bad" title="${esc(x.error)}">${st} ✗</span>`) : `<span class="chip">${st} …</span>`; }).join('');
+  const x = issues(i);
+  const tax = Object.fromEntries(STATUS.genres.map(g => [g.handle, g]));
+  const genreOpts = STATUS.genres.map(g => `<option value="${esc(g.handle)}">${g.parent ? '— ' : ''}${esc(g.label)}</option>`).join('');
+  const check = c.check || {};
+  return `<div class="card ${i.skip ? 'skip' : ''}" id="card-${k}">
+    <div class="cover">
+      ${c.url ? `<img src="${esc(c.url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="noimg">no cover</div>`}
+      <div class="msgs">${c.url ? (check.ok ? `<span class="muted">public ✓ ${esc(check.note || '')}</span>` : `<span class="e">not public: ${esc(check.note || 'not checked')}</span>`) : ''}</div>
+      <div class="cands">${(c.candidates || []).slice(0, 10).map(x => `<img src="${esc(x.thumb || x.image)}" title="${esc(x.source + ' ' + (x.score ?? ''))}" class="${x.image === c.url ? 'on' : ''}" loading="lazy" referrerpolicy="no-referrer" data-u="${esc(x.image)}" onclick="patch('${k}',{cover_url:this.dataset.u})">`).join('')}</div>
+      <input placeholder="Paste image URL" style="width:100%;margin-top:6px" onchange="patch('${k}',{cover_url:this.value})">
+      <input type="file" accept="image/*" style="width:100%;margin-top:4px;font-size:11px" onchange="upload('${k}',this)">
+    </div>
+    <div>
+      <div class="head"><b>${esc(i.artist)} – ${esc(i.title)}</b> ${conf} ${rel.url ? `<a href="${esc(rel.url)}" target="_blank" rel="noopener" class="mono">Discogs ${esc(rel.id)}</a>` : ''}
+        ${i.reviewed ? '<span class="chip ok">reviewed</span>' : ''} ${i.format_guessed ? `<span class="chip warn" title="from ${esc(i.source.format_raw)}">format guessed</span>` : ''} ${stageChips}</div>
+      <div class="muted mono" style="font-size:12px;margin-bottom:8px">Pop Stock: ${esc(i.source.artist_raw)} / ${esc(i.source.title_raw)} · ${esc(i.source.catno)} · ${esc(i.source.format_raw)} · ${esc(i.source.barcode)} · list ${eur(i.source.list_price)}</div>
+      <div class="fields">
+        <label class="f"><span>Artist</span><input value="${esc(i.artist)}" onchange="patch('${k}',{artist:this.value})"></label>
+        <label class="f"><span>Title</span><input value="${esc(i.title)}" onchange="patch('${k}',{title:this.value})"></label>
+        <label class="f"><span>Label</span><input value="${esc(i.label)}" onchange="patch('${k}',{label:this.value})"></label>
+        <label class="f"><span>Format · item count</span><div style="display:flex;gap:4px"><select onchange="patch('${k}',{format:this.value})">${['LP','12" Single','10" Single','7" Single','CD'].map(f => `<option ${f === i.format ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select><input type="number" min="1" value="${i.item_count}" style="width:60px" onchange="patch('${k}',{item_count:parseInt(this.value)||1})"></div></label>
+        <div class="f wide"><span>Genres</span><div class="pills">${(i.genres || []).map(g => `<span class="pill">${esc((tax[g] || {}).label || g)}<button onclick="setGenres('${k}', ${esc(JSON.stringify((i.genres || []).filter(x => x !== g)))})">×</button></span>`).join('')}
+          <select onchange="if(this.value)setGenres('${k}', ${esc(JSON.stringify(i.genres || []))}.concat([this.value]))"><option value="">+ add</option>${genreOpts}</select>
+          ${(i.genre_suggestion || {}).unmapped?.length ? `<span class="muted" style="font-size:12px">unmapped: ${esc(i.genre_suggestion.unmapped.join(', '))}</span>` : ''}
+          ${rel.styles ? `<span class="muted" style="font-size:12px">Discogs: ${esc([...(rel.genres || []), ...(rel.styles || [])].join(', '))}</span>` : ''}</div></div>
+        <label class="f"><span>Origin ${i.origin_suggested ? `(suggested ${esc(i.origin_suggested)})` : ''}</span><select onchange="patch('${k}',{origin:this.value})"><option value=""></option>${STATUS.origins.map(o => `<option ${o === i.origin ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+        <label class="f"><span>Sell € (cost ${eur(p.cost)} · suggested ${eur(p.suggested)} · margin ${p.margin != null ? Math.round(p.margin * 100) + '%' : ''})</span><input type="number" step="0.01" value="${p.sell != null ? Number(p.sell).toFixed(2) : ''}" onchange="patch('${k}',{price_override:this.value === '' ? null : Number(this.value).toFixed(2)})"></label>
+        <label class="f wide"><span>SEO title ${counter(s.title, STATUS.seo_title_max)}</span><input value="${esc(s.title)}" oninput="this.parentNode.querySelector('.count').textContent=this.value.length+'/${STATUS.seo_title_max}'" onchange="patch('${k}',{seo_title:this.value})"></label>
+        <label class="f wide"><span>Meta description ${counter(s.description, STATUS.seo_description_max)}</span><input value="${esc(s.description)}" oninput="this.parentNode.querySelector('.count').textContent=this.value.length+'/${STATUS.seo_description_max}'" onchange="patch('${k}',{seo_description:this.value})"></label>
+        <label class="f wide"><span>URL handle</span><input class="mono" value="${esc(s.handle)}" onchange="patch('${k}',{handle:this.value})"></label>
+        <label class="f wide"><span>First line</span><input value="${esc(d.first_line)}" onchange="patch('${k}',{description:{first_line:this.value}})"></label>
+        <label class="f wide"><span>Description (blank line between paragraphs) ${d.model ? `· ${esc(d.model)}` : ''}</span><textarea onchange="patch('${k}',{description:{paragraphs:this.value.split(/\\n\\s*\\n/).map(x=>x.trim()).filter(Boolean)}})">${esc((d.paragraphs || []).join('\n\n'))}</textarea></label>
+      </div>
+      <div class="msgs">${x.e.map(e => `<div class="e">✗ ${esc(e)}</div>`).join('')}${x.w.map(w => `<div class="w">! ${esc(w)}</div>`).join('')}</div>
+      <div class="actions">
+        <label class="t"><input type="checkbox" ${i.include_tracklist ? 'checked' : ''} onchange="patch('${k}',{include_tracklist:this.checked})"> Include tracklist${rel.tracklist ? ` (${rel.tracklist.length})` : ''}</label>
+        <button class="b ghost small" onclick="patch('${k}',{reviewed:${!i.reviewed}})">${i.reviewed ? 'Unmark reviewed' : 'Mark reviewed'}</button>
+        <button class="b ghost small" onclick="regen('${k}')">Regenerate description</button>
+        <input placeholder="Paste Discogs release URL" style="width:230px" id="url-${k}"><button class="b ghost small" onclick="rematch('${k}')">Rematch</button>
+        <button class="b ghost small" onclick="patch('${k}',{skip:${!i.skip}})">${i.skip ? 'Unskip' : 'Skip'}</button>
+        <button class="b ghost small" onclick="removeItem('${k}')">Remove</button>
+      </div>
+    </div></div>`;
+}
+function replaceItem(updated) {
+  BATCH = updated.batch; JOB = updated.job;
+  if (JOB.running) { startPoll(); renderBatch(); return; }
+  renderBatch();
+}
+async function patch(key, data) {
+  try { const d = await api(`batches/${BATCH.id}/items/${key}`, data); BATCH = d.batch; JOB = d.job; const i = BATCH.items.find(x => x.key === key); const el = $('#card-' + CSS.escape(key)); if (el && i && cardVisible(i)) el.outerHTML = card(i); else renderCards(); if (SUMMARY) loadSummary(true); }
+  catch (e) { toast(e.message, 1); }
+}
+function setGenres(key, list) { patch(key, {genres: [...new Set(list)]}); }
+async function upload(key, input) {
+  const f = input.files[0]; if (!f) return;
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  try { replaceItem(await api(`batches/${BATCH.id}/items/${key}/upload`, {filename: f.name, data})); toast('Saved. A local file is not a public URL: upload it in Admin › Content › Files and paste that URL here.', 1); } catch (e) { toast(e.message, 1); }
+}
+async function regen(key) { try { replaceItem(await api(`batches/${BATCH.id}/items/${key}/regenerate`, {})); toast('Regenerating description…'); } catch (e) { toast(e.message, 1); } }
+async function rematch(key) {
+  const url = document.getElementById('url-' + key).value.trim(); if (!url) return toast('Paste a Discogs release URL first', 1);
+  try { replaceItem(await api(`batches/${BATCH.id}/items/${key}/rematch`, {url})); toast('Rematching…'); } catch (e) { toast(e.message, 1); }
+}
+async function removeItem(key) { if (!confirm('Remove this title from the batch?')) return; try { replaceItem(await api(`batches/${BATCH.id}/items/${key}/remove`, {})); } catch (e) { toast(e.message, 1); } }
+async function run(stages, force) {
+  try { const d = await api(`batches/${BATCH.id}/run`, {stages, force: !!force}); BATCH = d.batch; JOB = d.job; renderBatch(); startPoll(); } catch (e) { toast(e.message, 1); }
+}
+async function cancelRun() { await api(`batches/${BATCH.id}/cancel`, {}); toast('Stopping after the current item…'); }
+function startPoll() { stopPoll(); POLL = setInterval(async () => {
+  const d = await api('batches/' + BATCH.id).catch(() => null); if (!d) return;
+  const was = JOB && JOB.running; BATCH = d.batch; JOB = d.job;
+  if (!JOB.running) { stopPoll(); renderBatch(); if (was) { toast('Run finished'); loadSummary(); } return; }
+  const pct = JOB.total ? Math.round(100 * JOB.n / JOB.total) : 0, bar = document.querySelector('#batchView .prog>div');
+  if (bar) { bar.style.width = pct + '%'; bar.parentNode.nextElementSibling.textContent = `${JOB.stage} ${JOB.n}/${JOB.total} · ${JOB.current}`; } else renderBatch();
+}, 1500); }
+function stopPoll() { if (POLL) clearInterval(POLL); POLL = null; }
+
+async function loadSummary(quiet) {
+  try { SUMMARY = await api(`batches/${BATCH.id}/summary`); renderSummary(); if (!quiet) renderCards(); } catch (e) { toast(e.message, 1); }
+}
+function renderSummary() {
+  const s = SUMMARY, p = s.price, kv = o => Object.entries(o).map(([k, v]) => `${esc(k)} <b>${v}</b>`).join(' · ');
+  const list = (t, arr, cls) => arr.length ? `<div class="msgs"><span class="${cls}">${t} (${arr.length}):</span> ${esc(arr.slice(0, 12).join('; '))}${arr.length > 12 ? ' …' : ''}</div>` : '';
+  $('#summary').innerHTML = `<div class="grid2">
+      <div><div class="muted mono">PRODUCTS</div><b>${s.items}</b> to export, ${s.skipped} skipped</div>
+      <div><div class="muted mono">SELL PRICE</div>${p.min != null ? `${eur(p.min)} – ${eur(p.max)} (median ${eur(p.median)})<br><span class="muted">total sell ${eur(p.total_sell)} · cost ${eur(p.total_cost)}</span>` : '—'}</div>
+      <div><div class="muted mono">BY GENRE</div>${kv(s.by_genre)}</div>
+      <div><div class="muted mono">BY FORMAT · ORIGIN</div>${kv(s.by_format)}<br>${kv(s.by_origin)}</div>
+    </div>
+    ${list('Missing covers', s.missing_covers, 'w')}${list('Covers not public', s.not_public_covers, 'e')}${list('Low-confidence matches', s.low_match, 'w')}
+    ${Object.keys(s.errors).length ? `<div class="msgs"><span class="e">Validation errors in ${Object.keys(s.errors).length} product(s)</span> (use "Needs attention" below):<ul class="list">${Object.values(s.errors).slice(0, 10).map(v => `<li>${esc(v.name)}: ${esc(v.errors.join('; '))}</li>`).join('')}</ul></div>` : ''}
+    <div class="bar" style="margin-top:12px"><button class="b ghost small" onclick="loadSummary()">Refresh summary</button>
+      <button class="b" ${s.ok_to_export ? '' : 'disabled'} onclick="doExport()">Export CSV</button>
+      <span class="muted">${s.ok_to_export ? 'Writes out/popstock/' + esc(BATCH.id) + '-shopify.csv (genres included) and the checklist.' : 'Export is enabled when there are no validation errors.'}</span></div>
+    <div id="exported"></div>`;
+}
+async function doExport() {
+  try { const d = await api(`batches/${BATCH.id}/export`, {}); $('#exported').innerHTML = `<div class="panel" style="margin-top:10px"><b>Written</b><ul class="list mono">${d.written.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p class="muted" style="margin-top:6px">Next: follow the checklist file.</p></div>`; toast('Exported'); }
+  catch (e) { toast(e.message, 1); }
+}
+
+(async () => {
+  try { await loadStatus(); await fillBatchSelect(); await loadCatalogue(); } catch (e) { toast(e.message, 1); $('#pickInfo').textContent = e.message; }
+})();
+</script>
+</body>
+</html>
